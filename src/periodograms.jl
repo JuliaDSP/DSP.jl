@@ -93,7 +93,7 @@ An [`ArraySplit`](@ref) object with split subarrays.
 
 If the length of the input array is not evenly divisible by the block size
 (i.e. if `length(s) % n != 0`), this function will discard the last block (i.e.
-the last elements that do not fit into an `n` size block will be discarded.)
+the last elements that do not form a full `n` size block will be discarded.)
 
 # Examples
 ```jldoctest
