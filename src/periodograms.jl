@@ -91,6 +91,10 @@ of length `noverlap`.
 # Returns
 An [`ArraySplit`](@ref) object with split subarrays.
 
+If the length of the input array is not evenly divisible by the block size
+(i.e. if `length(s) % n != 0`), this function will discard the last block (i.e.
+the last elements that do not form a full `n` size block will be discarded.)
+
 # Examples
 ```jldoctest
 julia> arraysplit([0.1, 0.2, 0.3, 0.4, 0.5], 3, 1)
