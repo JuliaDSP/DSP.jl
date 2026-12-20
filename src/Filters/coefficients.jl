@@ -274,8 +274,25 @@ function Biquad{D,T}(f::PolynomialRatio{D}) where {D,T}
 end
 Biquad{D}(f::PolynomialRatio{D,T}) where {D,T} = Biquad{D,T}(f)
 
-Biquad{D,T}(f::ZeroPoleGain{D}) where {D,T} = Biquad{D,T}(convert(PolynomialRatio, f))
-Biquad{D}(f::ZeroPoleGain{D}) where {D} = Biquad{D}(convert(PolynomialRatio, f))
+# Coefficients, highest power first, of the monic polynomial with at most two roots `r`,
+# padded with leading zeros to degree `n`
+function quadratic_coefs(r::Vector{T}, n::Integer) where {T<:Number}
+    o, z = one(T), zero(T)
+    c = isempty(r) ? (o, z, z) : length(r) == 1 ? (o, -r[1], z) : (o, -(r[1] + r[2]), r[1] * r[2])
+    pad = n - length(r)
+    return real.(pad == 0 ? c : pad == 1 ? (z, c[1], c[2]) : (z, z, c[1]))
+end
+
+function Biquad{D,T}(f::ZeroPoleGain{D}) where {D,T}
+    n = length(f.p)
+    max(n, length(f.z)) > 2 && throw(ArgumentError("cannot convert a filter of length > 3 to Biquad"))
+    length(f.z) > n && throw(ArgumentError("cannot convert a filter with more zeros than poles to Biquad"))
+    b0, b1, b2 = quadratic_coefs(f.z, n)
+    _, a1, a2 = quadratic_coefs(f.p, n)
+    return Biquad{D,T}(f.k * b0, f.k * b1, f.k * b2, a1, a2)
+end
+Biquad{D}(f::ZeroPoleGain{D,Z,P,K}) where {D,Z,P,K} =
+    Biquad{D,promote_type(real(Z), real(P), K)}(f)
 
 *(f::Biquad{D}, g::Number) where {D} = Biquad{D}(f.b0*g, f.b1*g, f.b2*g, f.a1, f.a2)
 *(g::Number, f::Biquad{D}) where {D} = Biquad{D}(f.b0*g, f.b1*g, f.b2*g, f.a1, f.a2)

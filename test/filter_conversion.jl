@@ -312,6 +312,10 @@ end
     @test convert(Biquad, PolynomialRatio(4.0, 2.0)) == Biquad(2.0, 0.0, 0.0, 0.0, 0.0)
     @test Biquad(2.0, 0.0, 0.0, 0.0, 0.0)*2 == Biquad(4.0, 0.0, 0.0, 0.0, 0.0)
     @test convert(Biquad{:z,Float64}, f1) == convert(Biquad, f1)
+    # fewer zeros than poles: numerator coefficients are delayed, not left-aligned
+    @test convert(Biquad, ZeroPoleGain([0.5], [0.25, -0.5], 2.0)) == Biquad(0.0, 2.0, -1.0, 0.25, -0.125)
+    @test convert(Biquad, ZeroPoleGain(Float64[], [0.5 + 0.5im, 0.5 - 0.5im], 2.0)) == Biquad(0.0, 0.0, 2.0, -1.0, 0.5)
+    @test_throws ArgumentError convert(Biquad, ZeroPoleGain([0.5, 0.25], [0.5], 1.0))
     f = PolynomialRatio(1.0, 1.0)       # doubles as test for Number arguments (PR #571)
 
     @test_throws ArgumentError convert(SecondOrderSections, ZeroPoleGain([0.5 + 0.5im, 0.5 + 0.5im], [0.5 + 0.5im, 0.5 - 0.5im], 1))
