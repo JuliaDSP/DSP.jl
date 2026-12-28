@@ -284,11 +284,12 @@ function quadratic_coefs(r::Vector{T}, n::Integer) where {T<:Number}
 end
 
 function Biquad{D,T}(f::ZeroPoleGain{D}) where {D,T}
-    n = length(f.p)
-    max(n, length(f.z)) > 2 && throw(ArgumentError("cannot convert a filter of length > 3 to Biquad"))
-    length(f.z) > n && throw(ArgumentError("cannot convert a filter with more zeros than poles to Biquad"))
-    b0, b1, b2 = quadratic_coefs(f.z, n)
-    _, a1, a2 = quadratic_coefs(f.p, n)
+    np = length(f.p)
+    nz = length(f.z)
+    max(np, nz) > 2 && throw(ArgumentError("cannot convert a filter of length > 3 to Biquad"))
+    nz > np && throw(ArgumentError("cannot convert a filter with more zeros than poles to Biquad"))
+    b0, b1, b2 = quadratic_coefs(f.z, np)
+    _,  a1, a2 = quadratic_coefs(f.p, np)
     return Biquad{D,T}(f.k * b0, f.k * b1, f.k * b2, a1, a2)
 end
 Biquad{D}(f::ZeroPoleGain{D,Z,P,K}) where {D,Z,P,K} =
