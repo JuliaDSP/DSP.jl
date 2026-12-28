@@ -316,6 +316,7 @@ end
     @test convert(Biquad, ZeroPoleGain([0.5], [0.25, -0.5], 2.0)) == Biquad(0.0, 2.0, -1.0, 0.25, -0.125)
     @test convert(Biquad, ZeroPoleGain(Float64[], [0.5 + 0.5im, 0.5 - 0.5im], 2.0)) == Biquad(0.0, 0.0, 2.0, -1.0, 0.5)
     @test_throws ArgumentError convert(Biquad, ZeroPoleGain([0.5, 0.25], [0.5], 1.0))
+    @test_throws ArgumentError convert(Biquad, PolynomialRatio([1.0, 2.0, 3.0, 4.0], [1.0, 0.5, 0.25, 0.125]))
     f = PolynomialRatio(1.0, 1.0)       # doubles as test for Number arguments (PR #571)
 
     @test_throws ArgumentError convert(SecondOrderSections, ZeroPoleGain([0.5 + 0.5im, 0.5 + 0.5im], [0.5 + 0.5im, 0.5 - 0.5im], 1))
