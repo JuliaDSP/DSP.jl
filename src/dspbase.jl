@@ -686,7 +686,7 @@ function _conv_td!(out, output_indices, u::AbstractArray{<:Number, N}, v::Abstra
 end
 
 # whether the given axis are to be considered to carry an offset for `conv!` and `conv`
-conv_axis_with_offset(a::AbstractUnitRange) = first(a) == 1 ? false : throw(ArgumentError(lazy"unsupported axis type $(typeof(a))"))
+conv_axis_with_offset(::Base.OneTo) = false
 conv_axis_with_offset(a::Any) = throw(ArgumentError(lazy"unsupported axis type $(typeof(a))"))
 
 function conv_axes_with_offset(as::Tuple...)
@@ -782,11 +782,13 @@ function conv!(
     end
 end
 
+conv_output_axis(au, av) = Base.OneTo(last(au) + last(av) - 1)
+
 function conv_output_axes(au::Tuple, av::Tuple)
     if conv_axes_with_offset(au, av)
         return map((au, av) -> first(au)+first(av):last(au)+last(av), au, av)
     else
-        return map((au, av) -> Base.OneTo(last(au) + last(av) - 1), au, av)
+        return map(conv_output_axis, au, av)
     end
 end
 
