@@ -31,6 +31,7 @@ Random = "1.6"
 Reexport = "1.0"
 SpecialFunctions = "2.0"
 StableRNGs = "1"
+StaticArrays = "1.9"
 Statistics = "1.6"
 Test = "1.6"
 julia = "1.10"
@@ -39,7 +40,8 @@ julia = "1.10"
 DelimitedFiles = "8bb1440f-4735-579b-a4ab-409b98df4dab"
 OffsetArrays = "6fe1bfb0-de20-5000-8ca7-80f57d26f881"
 StableRNGs = "860ef19b-820b-49d6-a774-d7a799459cd3"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["DelimitedFiles", "OffsetArrays", "StableRNGs", "Test"]
+test = ["DelimitedFiles", "OffsetArrays", "StableRNGs", "StaticArrays", "Test"]

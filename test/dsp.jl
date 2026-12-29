@@ -1,6 +1,7 @@
 # This file was formerly a part of Julia. License is MIT: https://julialang.org/license
 # TODO: parameterize conv tests
 using Test, OffsetArrays
+using StaticArrays: SMatrix
 using DSP: filt, filt!, deconv, conv, conv!, xcorr,
            optimalfftfiltlength, unsafe_conv_kern_os!, _conv_kern_fft!,
            nextfastfft
@@ -46,6 +47,24 @@ end
         @test conv(A, B; algorithm) == out
         @test conv(B, A; algorithm) == out
         @test conv(B, B; algorithm) == B
+    end
+
+    @testset "conv with static arrays (#497)" begin
+        m = SMatrix{2,2}(1, 2, 3, 4)
+        expectation = [1 6 9; 4 20 24; 4 16 16]
+        @test conv(m, m) == expectation
+        @test conv(Matrix(m), m) == expectation
+        @test conv(m, Matrix(m)) == expectation
+        @test conv!(zeros(Int, 3, 3), m, m) == expectation
+
+        fm = Float64.(m)
+        for algorithm in (:direct, :fft_simple, :fft_overlapsave, :fft, :fast, :auto)
+            @test conv(fm, fm; algorithm) ≈ expectation
+            @test conv(Matrix(fm), fm; algorithm) ≈ expectation
+            @test conv(fm, Matrix(fm); algorithm) ≈ expectation
+        end
+        @test_throws ArgumentError conv(OffsetArray(Matrix(m), 1:2, 1:2), m)
+        @test_throws ArgumentError conv(m, OffsetArray(Matrix(m), 1:2, 1:2))
     end
 
     @testset "conv-1D" begin
