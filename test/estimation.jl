@@ -68,6 +68,10 @@ end
     test_quinn(fr, sr, fs) # initial guess given by Jacobsen
     # use default fs
     test_quinn(fr / fs, sr) # fs = 1.0, initial guess given by Jacobsen
+    # first sample equal to the mean of the signal
+    s0 = sinpi.(2 * 10 * t[1:500])
+    test_quinn(10, s0, 10.1, fs)
+    test_quinn(10, s0, fs)
 
     ### complex input
     fc = -40.3

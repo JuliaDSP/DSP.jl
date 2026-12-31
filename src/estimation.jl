@@ -174,7 +174,7 @@ function quinn(x::Vector{<:Real}, f0::Real, Fs::Real; tol=1e-6, maxiters::Intege
     iter = 0
     for outer iter = 1:maxiters
         ξ[2] = muladd(α, ξ[1], x[2])
-        β = ξ[2] / ξ[1]
+        β = ξ[2] * ξ[1]
         for t in 3:N
             ξ[t] = x[t] + muladd(α, ξ[t-1], -ξ[t-2])
             β = muladd(ξ[t] + ξ[t-2], ξ[t-1], β)
