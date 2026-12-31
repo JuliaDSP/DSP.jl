@@ -51,6 +51,13 @@ end
 
 @testset "fft helpers" begin
     @test meanfreq(sinpi.(2 * 10 * (0:1e-3:10*π)), 1e3) ≈ 10.0 rtol = 1e-3
+    # the DC and Nyquist bins count once, all others twice
+    for n in (9, 10)
+        x = collect(1.0:n)
+        p = periodogram(x; fs=100)
+        @test meanfreq(x, 100) ≈ sum(power(p) .* freq(p)) / sum(power(p))
+    end
+    @test meanfreq(1 .+ cospi.(2 * 10 * (0:99) / 100), 100) ≈ 10 / 3
 
     # nextfastfft
     @test nextfastfft(64) == 64
