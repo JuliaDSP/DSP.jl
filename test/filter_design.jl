@@ -1064,6 +1064,12 @@ end
     winfirtaps_scipy = read_reference_data("digitalfilter_hamming_129_highpass_scaled_fc0.25_fs1.0.txt")
     @test winfirtaps_jl ≈ winfirtaps_scipy
 
+    # the middle tap has an even index here
+    winfirtaps_jl    = digitalfilter(Highpass(0.25),FIRWindow(hamming(7), scale=true); fs=1)
+    # firwin(7, 0.25, fs=1, pass_zero=False)
+    winfirtaps_scipy = [0.00872182810509688, 0.0, -0.25184278653467207, 0.5137580831408496, -0.2518427865346721, 0.0, 0.00872182810509688]
+    @test winfirtaps_jl ≈ winfirtaps_scipy
+
     winfirtaps_jl    = digitalfilter(Bandpass(0.1, 0.2),FIRWindow(hamming(128), scale=true); fs=1)
     # firwin(128, [0.1, 0.2], nyq=.5, pass_zero=False)
     winfirtaps_scipy = read_reference_data("digitalfilter_hamming_128_bandpass_scaled_fc0.1_0.2_fs1.0.txt")

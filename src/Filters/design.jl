@@ -641,9 +641,10 @@ end
 
 scalefactor(coefs::Vector, ::Union{Lowpass, Bandstop}, fs::Real) = sum(coefs)
 function scalefactor(coefs::Vector{T}, ::Highpass, fs::Real) where {T<:Number}
+    mid = length(coefs) ÷ 2 + 1
     c = zero(T)
     for k = 1:length(coefs)
-        c += ifelse(isodd(k), coefs[k], -coefs[k])
+        c += ifelse(iseven(k - mid), coefs[k], -coefs[k])
     end
     c
 end
