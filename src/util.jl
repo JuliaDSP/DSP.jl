@@ -212,6 +212,8 @@ function meanfreq(x::AbstractVector{<:Real}, fs=2*π)
     pxx = abs2.(rfft(x))
 
     len = length(x)
+    # one-sided spectrum: all bins except DC and Nyquist stand for two
+    pxx[2:end-iseven(len)] .*= 2
     npoints = fld(len,2)
     freqrg = fs/len.*(0:(npoints))
 
