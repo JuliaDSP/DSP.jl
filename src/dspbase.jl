@@ -782,11 +782,13 @@ function conv!(
     end
 end
 
+conv_output_axis_onebased(au, av) = Base.OneTo(last(au) + last(av) - 1)
+
 function conv_output_axes(au::Tuple, av::Tuple)
     if conv_axes_with_offset(au, av)
         return map((au, av) -> first(au)+first(av):last(au)+last(av), au, av)
     else
-        return map((au, av) -> Base.OneTo(last(au) + last(av) - 1), au, av)
+        return map(conv_output_axis_onebased, au, av)
     end
 end
 
